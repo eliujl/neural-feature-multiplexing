@@ -1,0 +1,4 @@
+configuration,N,L,K,sigma,threshold,n_test,exact_recovery,recall
+structured_learned,8,16,4,0.18,0.5,100000,0.96792,0.997228
+structured_random,8,16,4,0.18,0.5,100000,0.56941,0.784192
+unstructured_fixed,8,16,4,0.18,0.5,100000,0.59659,0.798693
