@@ -128,7 +128,9 @@ def main():
         for protocol in protocols:
             rows.extend(run_seed(i, protocol, trA, trB, va, vb, qA, qB))
         print("seed", i+1, "of", args.seeds, flush=True)
-    output = Path(__file__).with_name(args.output)
+    output = Path(args.output)
+    if output.name == args.output:            # a bare file name goes beside this script
+        output = Path(__file__).with_name(args.output)
     with output.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
