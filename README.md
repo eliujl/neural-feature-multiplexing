@@ -25,7 +25,7 @@ Results were produced with Python 3.11.5, NumPy 1.23.0, CPU PyTorch 2.1.1 and Ma
 
 `gradient_repacking.py` defaults to the three seeds and four protocols reported below and overwrites `gradient_results.csv`; use `--output` to write elsewhere.
 
-`decoder_width.py` and `cooccurrence_shift.py` take about 7 and 13 minutes on two CPU cores (`--workers` sets the number of processes). Their results were produced with Python 3.11.18, NumPy 1.26.4, PyTorch 2.1.1 and Matplotlib 3.8.2 on Linux. NumPy 2 returns `np.argpartition`'s selections in a different order, which changes the structured samples drawn from each seed in every script here; results then differ at the level of seed-to-seed variation.
+The results of `decoder_width.py` and `cooccurrence_shift.py` were produced with Python 3.11.18, NumPy 1.26.4, PyTorch 2.1.1 and Matplotlib 3.8.2 on Linux. NumPy 2 returns `np.argpartition`'s selections in a different order, which changes the structured samples drawn from each seed in every script here; results then differ at the level of seed-to-seed variation.
 
 ## Setup and notation
 
@@ -41,9 +41,9 @@ flowchart LR
     D --> XH["estimated x"]
 ```
 
-$$h = Wx + z, \qquad W = [\,w_1, \dots, w_{16}\,] \in \mathbb{R}^{N \times 16}, \qquad \lVert w_i \rVert = 1, \qquad z \sim \mathcal{N}(0, \sigma^2 I_N).$$
+$$h = Wx + z, \qquad W = [w_1 \ \cdots \ w_{16}] \in \mathbb{R}^{N \times 16}, \qquad \lVert w_i \rVert = 1, \qquad z \sim \mathcal{N}(0, \sigma^2 I_N).$$
 
-The code $h$ is the sum of the $K = 4$ active columns plus noise. The *support* $S$ is the set of active features, and *exact recovery* means that a decoder returns the whole support correctly.
+The encoder is linear, with no activation; nonlinearity enters only in the decoders. The code $h$ is the sum of the $K = 4$ active columns plus noise. There are more features than coordinates ($L = 16 > N$ at every width below 16), so the sixteen columns cannot all be orthogonal: features share directions (superposition), and reading one feature picks up interference from the others. The *support* $S$ is the set of active features, and *exact recovery* means that a decoder returns the whole support correctly.
 
 Feature distributions:
 
@@ -53,14 +53,14 @@ Feature distributions:
 Decoders. In communication terms the features are users with unit-energy signatures $w_i$, and $N$ is the spreading length.
 
 - *Threshold decoder* (planted-pair result): each coordinate of $h$ is compared with $\pm 0.5$.
-- *Tied decoder:* a matched filter for each feature, $s_i = g\, w_i^\top h + b_i$, with a learned gain $g$ and biases $b_i$; feature $i$ is reported when $s_i > 0$. Like a single-user matched-filter detector, it treats the other features' signals as noise.
+- *Tied decoder:* a matched filter for each feature, $s_i = g w_i^\top h + b_i$, with a learned gain $g$ and biases $b_i$; feature $i$ is reported when $s_i > 0$. Like a single-user matched-filter detector, it treats the other features' signals as noise.
 - *MLP decoder:* a separate network with two hidden layers of 128 units, trained jointly with the encoder.
 - *Linear MMSE:* the linear minimum-mean-square-error estimate of $x$ from $h$, then its four largest entries.
-- *Optimal (MAP) decoder:* $\hat S = \arg\max_S \; p(S)\, \exp\!\left(-\lVert h - W x_S \rVert^2 / 2\sigma^2\right)$ over all allowed supports, the optimal joint (multiuser) detector. For exact recovery it is Bayes-optimal: no decoder can recover more from that code.
+- *Optimal (MAP) decoder:* $\hat S = \arg\max_S \ p(S) \exp\left(-\lVert h - W x_S \rVert^2 / 2\sigma^2\right)$, computed by exhaustive search over all allowed supports (feasible here only because $L$ is small): the optimal joint (multiuser) detector. For exact recovery it is Bayes-optimal: no decoder can recover more from that code.
 
 ## Planted-pair result
 
-Width $N = 8$, one coordinate per exclusive pair. The encoder is constructed rather than trained: each pair shares one coordinate with opposite signs, $w_{2g-1} = +e_g$ and $w_{2g} = -e_g$, so each coordinate of the noiseless code is $-1$, $0$ or $+1$. Which features form the pairs is *learned* from data: a greedy matcher counts co-activations in 10,000 training samples and pairs each feature with one it never co-occurs with. Here it recovers the eight true pairs. The threshold decoder reports a pair's first member when $h_g > 0.5$ and its second when $h_g < -0.5$, halfway between the levels. Evaluation uses 100,000 samples per condition and $\sigma = 0.18$.
+Width $N = 8$, one coordinate per exclusive pair. The encoder is constructed rather than trained: each pair shares one coordinate with opposite signs, $w_{2g-1} = +e_g$ and $w_{2g} = -e_g$, where $e_g$ is the one-hot vector of coordinate $g$, so each coordinate of the noiseless code is $-1$, $0$ or $+1$. Which features form the pairs is *learned* from data: a greedy matcher counts co-activations in 10,000 training samples and pairs each feature with one it never co-occurs with. Here it recovers the eight true pairs. The threshold decoder reports a pair's first member when $h_g > 0.5$ and its second when $h_g < -0.5$, halfway between the levels. Evaluation uses 100,000 samples per condition and $\sigma = 0.18$.
 
 Exact support recovery was 96.79% with the learned pairing, 56.94% with a random pairing of the sixteen features (two co-active features can then share a coordinate, where their opposite signs cancel), and 59.66% when the test data are unstructured but the learned pairing is kept. Exact values and recall are in [results.csv](results.csv).
 
@@ -84,9 +84,9 @@ The planted-pair result's feature distributions, now with trained encoders at wi
 
 The *nominal loading* $\rho$ compares the structured distribution's entropy, $H(S) = \log_2 1120 = 10.13$ bits, with the capacity of $N$ parallel Gaussian channels that share a total signal power $P$:
 
-$$\rho = \frac{H(S)}{C}, \qquad C = \frac{N}{2}\,\log_2\!\left(1 + \frac{P}{N\sigma^2}\right), \qquad P = K = 4.$$
+$$\rho = \frac{H(S)}{C}, \qquad C = \frac{N}{2} \log_2\left(1 + \frac{P}{N\sigma^2}\right), \qquad P = K = 4.$$
 
-$P = K$ is the signal power when the active columns add in power, as orthogonal columns do. In a learned code they can reinforce or cancel, since $\lVert Wx \rVert^2 = K + 2\sum_{i<j,\; i,j \in S} w_i^\top w_j$, so $\rho$ is a reference scale, not a capacity comparison for the learned codes.
+$P = K$ is the signal power when the active columns add in power, as orthogonal columns do. In a learned code they can reinforce or cancel, since $\lVert Wx \rVert^2 = K + 2\sum_{i \lt j \text{ in } S} w_i^\top w_j$, so $\rho$ is a reference scale, not a capacity comparison for the learned codes.
 
 Exact support recovery (%) on 20,000 test samples, structured / unstructured, three-seed means:
 
