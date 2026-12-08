@@ -1,5 +1,4 @@
-"""Build recovery.png and validation_summary.json from the two result CSVs, and decoders.png from
-decoder_results.csv and cooccurrence_results.csv when they exist."""
+"""Build the figures and validation summary from the committed experiment CSVs."""
 import csv
 import json
 from pathlib import Path
@@ -9,6 +8,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FixedLocator, FormatStrFormatter, NullFormatter, NullLocator
 
 ROOT = Path(__file__).parent
 METRICS = ["bce_B", "exact_B", "chi_B", "bce_A"]
@@ -48,9 +48,21 @@ def main():
     plt.close(fig)
     (ROOT / "validation_summary.json").write_text(json.dumps(summary, indent=2))
 
-    if (ROOT / "decoder_results.csv").exists() and (ROOT / "cooccurrence_results.csv").exists():
-        fig = decoder_figure()
-        fig.savefig(ROOT / "decoders.png", dpi=200, bbox_inches="tight", pad_inches=0.03)
+    if (ROOT / "decoder_results.csv").exists():
+        decoder_rows = _rows("decoder_results.csv")
+        for filename, log_error in (("decoder_recovery.png", False), ("decoder_exact_error_loglog.png", True)):
+            fig = decoder_recovery_figure(decoder_rows, log_error=log_error)
+            fig.savefig(ROOT / filename, dpi=200)
+            plt.close(fig)
+
+        if (ROOT / "cooccurrence_results.csv").exists():
+            fig = decoder_figure()
+            fig.savefig(ROOT / "decoders.png", dpi=200, bbox_inches="tight", pad_inches=0.03)
+            plt.close(fig)
+
+    if (ROOT / "decoder_probability_metrics.csv").exists():
+        fig = decoder_bce_figure(_rows("decoder_probability_metrics.csv"))
+        fig.savefig(ROOT / "decoder_feature_bce.png", dpi=200)
         plt.close(fig)
 
 
@@ -75,6 +87,197 @@ def _rows(name):
 
 def _mean(rows, key, **match):
     return float(np.mean([r[key] for r in rows if all(r[k] == v for k, v in match.items())]))
+
+
+def _loading_guides(ax, widths, loading):
+    guides = {}
+    if loading[-1] <= 1 <= loading[0]:
+        crossing = np.interp(1, loading[::-1], widths[::-1])
+        ax.axvspan(ax.get_xlim()[0], crossing, color="#edf3f7", zorder=0)
+        guides["loading"] = ax.axvline(crossing, color="#607684", linestyle="--",
+                                          linewidth=1.25, label="ρ = 1", zorder=1)
+    if widths[0] <= 8 <= widths[-1]:
+        guides["eight"] = ax.axvline(8, color="#9e7885", linestyle=":",
+                                      linewidth=1.5, label="N = 8", zorder=1)
+    return guides
+
+
+def _loading_ticks(top, widths, loading, *, log=False):
+    tick_widths = [n for n in widths if n in (3, 5, 8, 12, 16)]
+    if len(tick_widths) < 2:
+        tick_widths = widths
+    top.set_xticks(tick_widths, [f"{loading[widths.index(n)]:.2f}" for n in tick_widths])
+    top.spines["top"].set_color("#c2cbd2")
+    top.tick_params(length=2.5, pad=3, colors="#566878", labelsize=8.5 if log else 8)
+    if log:
+        top.xaxis.set_minor_locator(NullLocator())
+
+
+def _log_axes(ax, widths, y_ticks, y_format, y_limits):
+    ax.set(xscale="log", yscale="log", xlim=(widths[0] * 0.947, widths[-1] * 1.0625), ylim=y_limits)
+    ax.xaxis.set_major_locator(FixedLocator(widths))
+    ax.xaxis.set_major_formatter(FormatStrFormatter("%g"))
+    ax.xaxis.set_minor_locator(NullLocator())
+    ax.yaxis.set_major_locator(FixedLocator(y_ticks))
+    ax.yaxis.set_major_formatter(FormatStrFormatter(y_format))
+    ax.yaxis.set_minor_formatter(NullFormatter())
+
+
+def _plot_percent(values, log_error):
+    values = np.asarray(values)
+    if not log_error:
+        return 100 * values
+    errors = 100 * (1 - values)
+    return np.where(errors > 0, errors, np.nan)
+
+
+def decoder_recovery_figure(rows, *, log_error=False):
+    """Plot the decoder table means, individual seeds, and the two width references."""
+    readouts = {
+        "threshold": ("Learned threshold", "#216ea2", "-", "o"),
+        "top4": ("Top four", "#00796d", "-", "^"),
+        "pairs": ("Top four, one per pair", "#916420", ":", "D"),
+        "lmmse": ("Linear MMSE + top four", "#7850a1", "--", "v"),
+        "map": ("MAP", "#bf3a43", "-", "s"),
+    }
+    encoders = (
+        ("Tied code", {"threshold": "tied", "top4": "tied_top4", "pairs": "tied_top4_pairs",
+                       "map": "map_tied"}),
+        ("MLP code", {"threshold": "mlp", "top4": "mlp_top4", "pairs": "mlp_top4_pairs",
+                      "lmmse": "lmmse", "map": "map_mlp"}),
+        ("Random code", {"top4": "mf_rand_top4", "pairs": "mf_rand_top4_pairs",
+                         "map": "map_rand"}),
+    )
+    widths = sorted({int(row["N"]) for row in rows})
+    columns = rows[0].keys()
+    if log_error:
+        keys = {key for _, methods in encoders for key in methods.values() if key in columns}
+        minimum = min((100 * (1 - r[key]) for r in rows for key in keys if r[key] < 1), default=0.1)
+        error_limits = (min(0.066, minimum * 0.88), 112)
+    style = {**DECODER_STYLE, "axes.titlesize": 12, "axes.labelsize": 10,
+             "xtick.labelsize": 8, "ytick.labelsize": 8, "legend.fontsize": 9}
+    with plt.rc_context(style):
+        fig, axes = plt.subplots(2, 3, figsize=(11.5, 7.15), sharex=True, sharey=True)
+        fig.subplots_adjust(left=0.113, right=0.971, top=0.812, bottom=0.164,
+                            wspace=0.18, hspace=0.40)
+        title = "Exact-support error by decoder" if log_error else "Exact support recovery by decoder"
+        note = "Top ticks show nominal loading ρ. Faint dots show individual seeds."
+        if log_error:
+            note = "Both axes are logarithmic. " + note
+        fig.text(0.113, 0.967, title, fontsize=18,
+                 fontweight="bold", color="#172b3d", va="top")
+        fig.text(0.113, 0.919, note, fontsize=10.5, color="#455768", va="top")
+        y_label = "Probability of a wrong support" if log_error else "Exact support recovery (%)"
+        fig.text(0.028, 0.51, y_label, rotation=90, va="center",
+                 fontsize=10.5, color="#213447")
+        fig.supxlabel("Width N (coordinates)", y=0.106, fontsize=10.5, color="#213447")
+        legend = {}
+        log_ticks = []
+        for dist, row_axes in zip(("structured", "unstructured"), axes, strict=True):
+            samples = [row for row in rows if row["dist"] == dist]
+            loading = [_mean(samples, "loading", N=n) for n in widths]
+            row_axes[0].set_ylabel(dist.capitalize(), color="#213447", fontweight="bold",
+                                   labelpad=7)
+            for ax, (title, methods) in zip(row_axes, encoders, strict=True):
+                if log_error:
+                    _log_axes(ax, widths, (0.1, 1, 10, 100), "%g%%", error_limits)
+                else:
+                    ax.set(xlim=(widths[0] - 0.4, widths[-1] + 0.4), ylim=(-3, 104),
+                           xticks=widths, yticks=[0, 25, 50, 75, 100])
+                ax.grid(axis="y", color="#e6ebf0", linewidth=0.8)
+                ax.set_axisbelow(True)
+                ax.tick_params(length=2.5, pad=3, colors="#465768")
+                for spine in ax.spines.values():
+                    spine.set_color("#c2cbd2")
+                legend.update(_loading_guides(ax, widths, loading))
+                top = ax.secondary_xaxis("top")
+                if log_error:
+                    log_ticks.append((top, loading))
+                else:
+                    _loading_ticks(top, widths, loading)
+                if dist == "structured":
+                    ax.set_title(title, loc="left", pad=23, fontweight="bold", color="#213447")
+                for method, key in methods.items():
+                    if key not in columns or (method == "pairs" and dist == "unstructured"):
+                        continue
+                    label, color, line_style, marker = readouts[method]
+                    ax.scatter([r["N"] for r in samples],
+                               _plot_percent([r[key] for r in samples], log_error),
+                               color=color, alpha=0.25, s=12, linewidths=0, zorder=2)
+                    legend[method], = ax.plot(
+                        widths, _plot_percent([_mean(samples, key, N=n) for n in widths], log_error),
+                        color=color, linestyle=line_style, marker=marker, linewidth=1.65,
+                        markersize=5.3 if method == "pairs" else 4.0,
+                        markerfacecolor="none" if method == "pairs" else color,
+                        label=label, zorder=3,
+                    )
+        legend_order = (*readouts, "loading", "eight")
+        fig.legend(handles=[legend[k] for k in legend_order if k in legend], ncol=4,
+                   loc="lower center", bbox_to_anchor=(0.541, 0.012), frameon=False)
+        if log_ticks:
+            fig.canvas.draw()
+            for top, loading in log_ticks:
+                _loading_ticks(top, widths, loading, log=True)
+        return fig
+
+
+def decoder_bce_figure(rows):
+    """Compare noisy test BCE for learned probabilities and matched posterior marginals."""
+    series = (
+        ("bce_tied", "Tied learned", "#216ea2", False),
+        ("bce_posterior_tied", "Tied posterior", "#216ea2", True),
+        ("bce_mlp", "MLP learned", "#b63b4b", False),
+        ("bce_posterior_mlp", "MLP posterior", "#b63b4b", True),
+        ("bce_posterior_rand", "Random-code posterior", "#597263", True),
+    )
+    widths = sorted({int(r["N"]) for r in rows})
+    smallest = min((r[key] for r in rows for key, *_ in series if r[key] > 0), default=1e-4)
+    largest = max(r[key] for r in rows for key, *_ in series)
+    y_ticks = (0.0001, 0.001, 0.01, 0.1, 0.5)
+    if largest >= 1:
+        y_ticks += (1, 10)
+    prior = -0.25 * np.log(0.25) - 0.75 * np.log(0.75)
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 5.35), sharex=True, sharey=True)
+    fig.subplots_adjust(left=0.100, right=0.966, top=0.745, bottom=0.228, wspace=0.18)
+    fig.text(0.100, 0.966, "Binary cross-entropy for feature predictions",
+             fontsize=18, fontweight="bold", color="#172b3d", va="top")
+    fig.text(0.100, 0.906, "Learned probabilities and matched posterior marginals on the same codes. "
+             "Top ticks show nominal loading ρ.", fontsize=10.5, color="#455768", va="top")
+    fig.supxlabel("Width N (coordinates)", y=0.145, fontsize=10.5, color="#172b3d")
+    axes[0].set_ylabel("BCE (nats per feature)", fontsize=10.5, color="#172b3d", labelpad=9)
+    log_ticks = []
+    for dist, ax in zip(("structured", "unstructured"), axes, strict=True):
+        samples = [r for r in rows if r["dist"] == dist]
+        loading = [_mean(samples, "loading", N=n) for n in widths]
+        ax.set_title(dist.capitalize(), loc="left", pad=22, fontsize=12,
+                     fontweight="bold", color="#172b3d")
+        _log_axes(ax, widths, y_ticks, "%g", (smallest / 1.35, max(0.74, largest * 1.08)))
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color="#e6ebf0", linewidth=0.8)
+        ax.tick_params(length=2.5, pad=3, colors="#455768", labelsize=8.5)
+        for side in ("right", "top"):
+            ax.spines[side].set_visible(False)
+        for spine in ax.spines.values():
+            spine.set_color("#c2cbd2")
+        guides = _loading_guides(ax, widths, loading)
+        prior_line = ax.axhline(prior, color="#8996a2", linestyle="-.", linewidth=1.1,
+                                label="Prior only", zorder=1)
+        log_ticks.append((ax.secondary_xaxis("top"), loading))
+        handles = []
+        for key, label, color, dashed in series:
+            ax.scatter([r["N"] for r in samples], [r[key] for r in samples],
+                       color=color, alpha=0.24, s=12, linewidths=0, zorder=2)
+            line, = ax.plot(widths, [_mean(samples, key, N=n) for n in widths],
+                            label=label, color=color, linestyle="--" if dashed else "-",
+                            linewidth=1.8, marker="s" if dashed else "o", markersize=4.2,
+                            markerfacecolor="white" if dashed else color, zorder=3)
+            handles.append(line)
+    fig.legend(handles=handles + [prior_line, *guides.values()], ncol=4, loc="lower center",
+               bbox_to_anchor=(0.533, 0.009), frameon=False, fontsize=9.5)
+    fig.canvas.draw()
+    for axis, loading in log_ticks:
+        _loading_ticks(axis, widths, loading, log=True)
+    return fig
 
 
 def decoder_figure():

@@ -14,8 +14,11 @@ Readouts, exact-set recovery on 20,000 fresh test samples:
   map_tied  Bayes-optimal support decoder (MAP over the distribution's supports), tied encoder
   map_mlp   the same for the mlp encoder
   map_rand  the same for a random Gaussian encoder (no learning)
-MAP is the most any decoder can recover from that encoder; the trained decoders show what a
-given decoder class recovers.
+  tied_top4, mlp_top4            the four highest scores of that decoder (it knows K)
+  tied_top4_pairs, mlp_top4_pairs   the best member of each pair, then the four best pairs (it knows K and,
+                                 for structured data, the pairs; for unstructured data the same as top four)
+  mf_rand_top4, mf_rand_top4_pairs  the same two rules on the matched filter W^T h of the random encoder
+For a fixed encoder and the true support prior, MAP maximizes the probability of exact recovery.
 
 Nominal loading = H(S) / (N b), b = 0.5 log2(1 + K / (N sigma^2)): the distribution's entropy over the
 capacity of N Gaussian channels with total transmit power K. It is a reference scale only: unit-norm
@@ -24,12 +27,14 @@ code's actual signal power differs from K.
 Synthetic data, not a trained language model.
 
 Run: python decoder_width.py --workers 2      (writes decoder_results.csv)
+Pass --probability-output decoder_probability_metrics.csv to also save test log losses.
 """
 import argparse
 import csv
 import itertools
 import math
 import time
+from functools import partial
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -41,10 +46,16 @@ from torch.nn import functional as F
 ROOT = Path(__file__).resolve().parent
 L, K, SIGMA = 16, 4, 0.18
 PAIRS = np.arange(L).reshape(L // 2, 2)
-WIDTHS = (3, 4, 5, 6, 8, 10, 12, 16)
+WIDTHS = (3, 4, 5, 6, 7, 8, 9, 10, 12, 16)
 STEPS, BATCH, LR = 6000, 512, 0.003
 N_TEST = 20000
-READOUTS = ("tied", "mlp", "lmmse", "map_tied", "map_mlp", "map_rand")
+READOUTS = ("tied", "tied_top4", "tied_top4_pairs", "mlp", "mlp_top4", "mlp_top4_pairs", "lmmse",
+            "map_tied", "map_mlp", "mf_rand_top4", "mf_rand_top4_pairs", "map_rand")
+RUN_FIELDS = ("N", "dist", "seed", "steps", "loading")
+PROBABILITY_FIELDS = (*RUN_FIELDS,
+                      "tied", "bce_tied", "map_tied", "bce_posterior_tied", "joint_posterior_tied_bits",
+                      "mlp", "bce_mlp", "map_mlp", "bce_posterior_mlp", "joint_posterior_mlp_bits",
+                      "map_rand", "bce_posterior_rand", "joint_posterior_rand_bits")
 
 
 def pair_mixture(seed, n):
@@ -139,6 +150,33 @@ def trained_exact(model, h, x):
     return float(np.mean(np.all((logits > 0) == (x > 0), axis=1)))
 
 
+def decoder_scores(model, h):
+    with torch.no_grad():
+        return model.decode(torch.from_numpy(h).float()).double().numpy()
+
+
+def top_k(scores):
+    """The K highest scores in each row."""
+    pred = np.zeros_like(scores)
+    pred[np.arange(len(scores))[:, None], np.argpartition(-scores, K - 1, axis=1)[:, :K]] = 1.0
+    return pred
+
+
+def top_k_pairs(scores):
+    """The best member of each exclusive pair, then the K pairs whose best member scores highest."""
+    member = np.argmax(scores[:, PAIRS], axis=2)
+    best = np.take_along_axis(scores[:, PAIRS], member[..., None], axis=2)[..., 0]
+    groups = np.argpartition(-best, K - 1, axis=1)[:, :K]
+    rows = np.arange(len(scores))[:, None]
+    pred = np.zeros_like(scores)
+    pred[rows, PAIRS[groups, member[rows, groups]]] = 1.0
+    return pred
+
+
+def set_exact(pred, x):
+    return float(np.mean(np.all(pred == x, axis=1)))
+
+
 def map_scores(W, X_sup, h):
     """Gaussian log-likelihood of each support, up to a constant, times 2 sigma^2."""
     M = W @ X_sup.T                                   # N x S
@@ -148,6 +186,39 @@ def map_scores(W, X_sup, h):
 def map_exact(W, X_sup, x_test, h_test):
     pred = X_sup[np.argmax(map_scores(W, X_sup, h_test), axis=1)]
     return float(np.mean(np.all(pred == x_test, axis=1)))
+
+
+def posterior_metrics(W, X_sup, x_test, h_test):
+    """Return MAP accuracy, marginal BCE in nats per feature and support log loss in bits."""
+    scale = 2 * SIGMA**2
+    clean = x_test @ W.T
+    complements = 1.0 - X_sup
+    correct_supports, bit_nll, support_nll = 0, 0.0, 0.0
+    for start in range(0, len(x_test), 1024):
+        section = slice(start, start + 1024)
+        received, active, signal = h_test[section], x_test[section], clean[section]
+        scores = map_scores(W, X_sup, received) / scale
+        maxima = scores.max(axis=1)
+        selected = X_sup[np.argmax(scores, axis=1)]
+        correct_supports += int(np.all(selected == active, axis=1).sum())
+        scores -= maxima[:, None]
+        weights = np.exp(scores, out=scores)
+        log_normalizer = np.log(weights.sum(axis=1))
+        correct_bit_mass = np.where(active == 1, weights @ X_sup, weights @ complements)
+        bit_nll += float((log_normalizer[:, None] - np.log(correct_bit_mass)).sum())
+        true_score = (2 * np.sum(received * signal, axis=1) - np.sum(signal**2, axis=1)) / scale
+        support_nll += float((maxima + log_normalizer - true_score).sum())
+    return (correct_supports / len(x_test), bit_nll / x_test.size,
+            support_nll / (len(x_test) * np.log(2)))
+
+
+def evaluate_map(W, X_sup, x_test, h_test, probability, code):
+    if probability is None:
+        return map_exact(W, X_sup, x_test, h_test)
+    exact, bce, joint = posterior_metrics(W, X_sup, x_test, h_test)
+    probability[f"bce_posterior_{code}"] = bce
+    probability[f"joint_posterior_{code}_bits"] = joint
+    return exact
 
 
 def lmmse_topk_exact(W, x_pool, x_test, h_test, rng):
@@ -162,7 +233,7 @@ def lmmse_topk_exact(W, x_pool, x_test, h_test, rng):
     return float(np.mean(np.all(pred == x_test, axis=1)))
 
 
-def job(args):
+def job(args, collect_probabilities=False):
     N, dist, seed, steps = args
     torch.set_num_threads(1)
     torch.manual_seed(100 * N + seed + (0 if dist == "structured" else 50))
@@ -172,23 +243,44 @@ def job(args):
     noise = SIGMA * rng.standard_normal((N_TEST, N))
     X_sup = supports(dist)
     out = dict(N=N, dist=dist, seed=seed, steps=steps)
+    known = {}                        # readouts that know K, or K and the pairs; appended after the others
+    probability = {} if collect_probabilities else None
+    constrained = top_k_pairs if dist == "structured" else top_k
     for name, cls in (("tied", Tied), ("mlp", MLP)):
         m = train(cls(N), pool, seed, steps)
         W = m.enc().detach().double().numpy()
         h = x_test @ W.T + noise
-        out[name] = trained_exact(m, h, x_test)
-        out[f"map_{name}"] = map_exact(W, X_sup, x_test, h)
+        scores = decoder_scores(m, h)
+        out[name] = set_exact(scores > 0, x_test)
+        known[f"{name}_top4"] = set_exact(top_k(scores), x_test)
+        known[f"{name}_top4_pairs"] = set_exact(constrained(scores), x_test)
+        if probability is not None:
+            probability[f"bce_{name}"] = float(np.logaddexp(0.0, (1.0 - 2.0 * x_test) * scores).mean())
+        out[f"map_{name}"] = evaluate_map(W, X_sup, x_test, h, probability, name)
         if name == "mlp":
             out["lmmse"] = lmmse_topk_exact(W, pool.numpy()[:50000].astype(np.float64), x_test, h, rng)
     Wr = np.random.default_rng(4000 + seed).standard_normal((N, L))
     Wr /= np.linalg.norm(Wr, axis=0, keepdims=True)
-    out["map_rand"] = map_exact(Wr, X_sup, x_test, x_test @ Wr.T + noise)
+    hr = x_test @ Wr.T + noise
+    out["map_rand"] = evaluate_map(Wr, X_sup, x_test, hr, probability, "rand")
+    known["mf_rand_top4"] = set_exact(top_k(hr @ Wr), x_test)
+    known["mf_rand_top4_pairs"] = set_exact(constrained(hr @ Wr), x_test)
+    out.update(known)
+    if probability is not None:
+        out.update(probability)
     return out
 
 
 def loading(N, dist="structured"):
     H = math.log2(len(supports(dist)))
     return H / (N * 0.5 * math.log2(1 + K / (N * SIGMA ** 2)))
+
+
+def write_csv(path, rows, fields):
+    with open(path, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def main():
@@ -198,19 +290,24 @@ def main():
     ap.add_argument("--widths", default=",".join(map(str, WIDTHS)))
     ap.add_argument("--steps", type=int, default=STEPS)
     ap.add_argument("--output", default=str(ROOT / "decoder_results.csv"))
+    ap.add_argument("--probability-output", type=Path, help="also write noisy test log losses by seed")
     args = ap.parse_args()
+    if args.probability_output and args.probability_output.resolve() == Path(args.output).resolve():
+        ap.error("the recovery and probability outputs must be different files")
     widths = [int(v) for v in args.widths.split(",")]
     jobs = [(N, dist, sd, args.steps) for N in widths for dist in ("structured", "unstructured") for sd in range(args.seeds)]
     t0 = time.time()
+    evaluate = partial(job, collect_probabilities=args.probability_output is not None)
     with Pool(args.workers) as p:
-        rows = p.map(job, jobs, chunksize=1)
+        rows = p.map(evaluate, jobs, chunksize=1)
     for r in rows:
         r["loading"] = loading(r["N"], r["dist"])
     print(f"{len(rows)} runs in {time.time() - t0:.0f} s")
-    with open(args.output, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]))
-        w.writeheader()
-        w.writerows(rows)
+    fields = [key for key in rows[0] if key in (*RUN_FIELDS, *READOUTS)]
+    write_csv(args.output, rows, fields)
+    if args.probability_output is not None:
+        write_csv(args.probability_output, rows, PROBABILITY_FIELDS)
+        print("saved", args.probability_output)
     print("\nmean exact-set recovery, structured / unstructured (nominal loading for the structured distribution)")
     print("   N  load  " + "  ".join(f"{r:>15s}" for r in READOUTS))
     for N in widths:
