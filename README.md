@@ -16,7 +16,7 @@ The figure compares five encoder designs on the same 638,976 test examples. **Or
 
 ![Q1 compares decoders down each column. Q2 compares encoders across each row. The full posterior mean has the lowest error in every column. Across each row, the pentagon wins for tied ReLU, the last column wins for untied ReLU and the MLP at 6,000 steps, and Full-posterior BP wins for both posterior means. The lowest error in this table is 0.00953.](figures/readout_crossover.png)
 
-*Each line from the origin is one feature vector, drawn to the same scale in all five panels. Lower normalized squared error $D$ is better. The cell with both marks gives the lowest error in the table (0.00953).*
+Each line from the origin is one feature vector, drawn to the same scale in all five panels. Lower normalized squared error $D$ is better. The cell with both marks gives the lowest error in the table (0.00953).
 
 - **Q1 · Down each column (blue outlines).** The full posterior mean has the lowest error in all five columns. On the pentagon it cuts $D$ from 0.10693 with tied ReLU to 0.04149. The stronger decoder recovers more from the same two noisy coordinates.
 - **Q2 · Across each row (green shading).** Among these five designs, tied ReLU favors the pentagon, and both posterior means favor Full-posterior BP. At 6,000 steps, untied ReLU and the multilayer perceptron (MLP) favor the last column.
@@ -152,7 +152,7 @@ We kept each starting matrix as an option and tried three runs of 2,048 Adam upd
 | 6 | TMS baseline | 0.07620 | 0.04343 | 43.0% |
 | 6 | Original Powell | 0.02269 | **0.02206** | 2.8% |
 
-*These are [larger paired tests](studies/tms_continuous/FIGURE_NOTES.md#powell-and-backpropagation) with 622,592, 638,976 and 655,360 draws. The five-feature rows use the same draws as the opening figure. Estimates for a given matrix vary slightly between tests. In every row the Bayesian decoder uses sets of up to two active features. The last column is the percentage drop in $D$ from that row’s starting encoder, computed as $100(1-D_{\mathrm{after}}/D_{\mathrm{before}})$ from unrounded scores.*
+These are [larger paired tests](studies/tms_continuous/FIGURE_NOTES.md#powell-and-backpropagation) with 622,592, 638,976 and 655,360 draws. The five-feature rows use the same draws as the opening figure. Estimates for a given matrix vary slightly between tests. In every row the Bayesian decoder uses sets of up to two active features. The last column is the percentage drop in $D$ from that row’s starting encoder, computed as $100(1-D_{\mathrm{after}}/D_{\mathrm{before}})$ from unrounded scores.
 
 At five features, refining the expanded Powell winner cut $D$ by 0.000605 (paired 95% interval 0.000524 to 0.000685). Its error was **55% lower than BP from the pentagon**. The benefit came with a larger norm ratio, from 11.02 to 14.55. The leverage ratio rose from 10.31 to 13.99. The [validation histories](studies/tms_continuous/FIGURE_NOTES.md#powell-and-backpropagation) show why we kept step zero. Some runs got worse, and every selected run reached its lowest recorded error at the last checkpoint. Longer training could still help. The 95% intervals describe test sampling with the trained models held fixed.
 
@@ -162,7 +162,7 @@ At five features, refining the expanded Powell winner cut $D$ by 0.000605 (paire
 
 ![Feature vectors for the TMS baseline, three original Powell searches and Powell + BP at four, five and six features](figures/geometries.png)
 
-*Each dot marks the tip of one feature vector. The scale is fixed within a row. $R$ is the norm ratio of the feature vectors and $D$ is the error under the Bayesian decoder on the larger paired tests. Overlapping lines can hide a shorter vector, especially at six features.*
+Each dot marks the tip of one feature vector. The scale is fixed within a row. $R$ is the norm ratio of the feature vectors and $D$ is the error under the Bayesian decoder on the larger paired tests. Overlapping lines can hide a shorter vector, especially at six features.
 
 Our TMS-style training produced the following geometries.
 
@@ -190,7 +190,7 @@ In the **untied ReLU row**, training new decoders for 6,000 steps on those froze
 
 > **Why start the ReLU biases at zero?** Initializing the new decoders’ biases at −0.05 instead raised the last column’s untied ReLU error from 0.05577 to 0.41280. Two outputs stayed at zero on every test input and accounted for 96% of the error. Resetting just those two biases to zero and resuming training revived both outputs. The [training curves and controls](studies/tms_continuous/FIGURE_NOTES.md#decoder-initialization) show why a short training run alone cannot establish the limits of a decoder. The [test and training details](studies/tms_continuous/FIGURE_NOTES.md#first-figure) explain the differences from the earlier test in section 1.
 
-**Why untied ReLU stays near 0.21 on columns 2–4.** The feature with the shortest vector (norms 1.17, 0.43 and 0.47) [contributes about 0.19 of $D$](data/claude_check/untied_by_feature.csv) on its own. For comparison, always predicting that feature’s mean of 0.025 would cost 0.1925 in expectation. The untied decoder’s output for that feature is positive on 97–100% of inputs, yet the decoder recovers little about its amplitude. The other four features add about 0.02. This helps explain why the three columns score within 0.004 of each other (0.21387, 0.21072 and 0.21304).
+**Why untied ReLU stays near 0.21 on columns 2–4.** The feature with the shortest vector (norms 1.17, 0.43 and 0.47) [contributes about 0.19](data/claude_check/untied_by_feature.csv) of $D$ on its own. For comparison, always predicting that feature’s mean of 0.025 would cost 0.1925 in expectation. The untied decoder’s output for that feature is positive on 97–100% of inputs, yet the decoder recovers little about its amplitude. The other four features add about 0.02. This helps explain why the three columns score within 0.004 of each other (0.21387, 0.21072 and 0.21304).
 
 #### How the norm constraint affects the comparison
 
@@ -234,7 +234,7 @@ Which geometries does tied ReLU favor? We ran a separate Powell search over angl
 
 ![Learning one shared output bias cuts error by 43% on the frozen TMS baseline. Starting from the same optimized regular pentagon, the tied model stays near 0.107 while the untied model reaches 0.057.](figures/bias_and_geometry.png)
 
-*In the left panel, we froze the near-regular pentagon learned in TMS-style training. We trained the gain in all three cases. Learning one shared output bias from zero reduced $D$ from 0.18744 to 0.10670. Five separate biases gave 0.10666. In the right panel, we trained both models from the same regular pentagon for 16,000 minibatch updates. The tied models stayed near the pentagon (mean $D=0.10680$). All five untied runs left it (mean $D=0.05722$). [Curvature and training checks](studies/tms_continuous/FIGURE_NOTES.md#training-at-the-pentagon)*
+In the left panel, we froze the near-regular pentagon learned in TMS-style training. We trained the gain in all three cases. Learning one shared output bias from zero reduced $D$ from 0.18744 to 0.10670. Five separate biases gave 0.10666. In the right panel, we trained both models from the same regular pentagon for 16,000 minibatch updates. The tied models stayed near the pentagon (mean $D=0.10680$). All five untied runs left it (mean $D=0.05722$). [Curvature and training checks](studies/tms_continuous/FIGURE_NOTES.md#training-at-the-pentagon)
 
 **At six features a small angle matters.** The regular hexagon has lower integrated tied error than the TMS baseline (0.23734 vs 0.24762), yet higher error under the full posterior mean (0.07717 vs 0.07481). Optimizing the TMS baseline for tied ReLU until the two closest directions almost coincide barely changes the tied error (0.24757), while error under the full posterior mean rises to 0.09015. [Two replays of the nearly aligned searches](studies/tms_continuous/FIGURE_NOTES.md#six-features) gave 0.09014 and 0.09016.
 
@@ -246,7 +246,7 @@ Which geometries does tied ReLU favor? We ran a separate Powell search over angl
 
 ![Contribution to D by the number of active features](figures/error_by_active_count.png)
 
-*Bayesian decoder error by active count $K$. Each bar sums to $D$. The last two bars in each panel leave the norm ratio free. All Powell designs keep the leverage ratio at or below 16.*
+Bayesian decoder error by active count $K$. Each bar sums to $D$. The last two bars in each panel leave the norm ratio free. All Powell designs keep the leverage ratio at or below 16.
 
 Here we change the encoder, keeping the same Bayesian decoding rule. At five features, exactly two features are active in 2.1% of inputs. These pairs account for 97.0% of the drop in $D$ from the TMS baseline to Original Powell and 98.4% of the drop to Powell + BP. At six features the corresponding shares are 62.4% and 62.5%. Single-feature inputs also matter there because the fifth and sixth feature vectors of the TMS baseline are only 1° apart. [Contributions by count](data/diagnostics/by_count.csv)
 
@@ -330,7 +330,7 @@ Training histories and budgets differ. Comparing A_B_decay with A_B_continue iso
 
 ### Decoder result
 
-We use the same two feature distributions as in the planted-pair experiment, now with trained encoders at widths $N=3$–$10$, $12$ and $16$. For each distribution and width we train separate encoders jointly with a tied decoder (the *tied code*) or an MLP decoder (the *MLP code*). Each uses three seeds, 6,000 updates and $\sigma=0.18$ in training and evaluation. We then freeze each encoder and apply MAP to the same noisy observations. We also apply linear MMSE to the MLP code. For comparison, the *random code* uses Gaussian feature vectors normalized to unit length and requires no training.
+We use the same two feature distributions as in the planted-pair experiment, now with trained encoders at widths $N=3$ through $10$, $12$ and $16$. For each distribution and width we train separate encoders jointly with a tied decoder (the *tied code*) or an MLP decoder (the *MLP code*). Each uses three seeds, 6,000 updates and $\sigma=0.18$ in training and evaluation. We then freeze each encoder and apply MAP to the same noisy observations. We also apply linear MMSE to the MLP code. For comparison, the *random code* uses Gaussian feature vectors normalized to unit length and requires no training.
 
 The *nominal loading* $\rho=H(S)/C$ compares the source entropy $H(S)$ with the capacity $C$ of $N$ parallel Gaussian channels that share total signal power $P$. The structured source has $\log_2 1120 \approx 10.13$ bits of entropy, and the unstructured source has $\log_2 1820 \approx 10.83$ bits.
 
@@ -473,7 +473,7 @@ The planted-pair and gradient experiments originally used Python 3.11.5, NumPy 1
 
 The main decoder sweep and probability metrics were generated together with the command above using Python 3.11.18, NumPy 1.26.4 and CPU PyTorch 2.1.1 on Windows. `cooccurrence_shift.py` used the same versions on Linux. Run `python code/check_decoder_files.py` to compare the shared fields. NumPy 2 can change the order of `np.argpartition` selections and, in turn, the structured examples drawn from each seed. Individual runs can also vary slightly across platforms.
 
-For Part 1, see the [continuous study](studies/tms_continuous/). Run `python code/readme_figures.py` to redraw both setup diagrams and the continuous figures from the supplied data. The [figure notes](studies/tms_continuous/FIGURE_NOTES.md#reproducing-the-figures) give commands for rescoring the saved encoders, replaying BP from a chosen starting point and checking both the neural and Bayesian rows in the opening figure.
+For Part 1, run `python code/readme_figures.py` to redraw both setup diagrams and the continuous figures from the supplied data. The [figure notes](studies/tms_continuous/FIGURE_NOTES.md#reproducing-the-figures) give commands for rescoring the saved encoders, replaying BP from a chosen starting point and checking both the neural and Bayesian rows in the opening figure. The optional multistart check also needs SciPy, which `requirements.txt` does not install.
 
 ## License
 
