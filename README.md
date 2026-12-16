@@ -475,6 +475,10 @@ The main decoder sweep and probability metrics were generated together with the 
 
 For Part 1, run `python code/readme_figures.py` to redraw both setup diagrams and the continuous figures from the supplied data. The [figure notes](studies/tms_continuous/FIGURE_NOTES.md#reproducing-the-figures) give commands for rescoring the saved encoders, replaying BP from a chosen starting point and checking both the neural and Bayesian rows in the opening figure. The optional multistart check also needs SciPy, which `requirements.txt` does not install.
 
+## Acknowledgments
+
+This research was directed by J., with assistance from OpenAI Codex and Anthropic Claude in experimental design, implementation, numerical verification and preparation of the figures and documentation.
+
 ## License
 
 Copyright 2026 J. Licensed under the [Apache License, Version 2.0](LICENSE). See the [NOTICE](NOTICE).
