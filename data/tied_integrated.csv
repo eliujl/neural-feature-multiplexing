@@ -1,0 +1,73 @@
+encoder,sigma,detail,quantity,value
+6 -> 2 TMS fit,0.01,,"D, refitted",0.24762447827800924
+6 -> 2 TMS fit,0.01,feature 1,share of D,0.07071232982579366
+6 -> 2 TMS fit,0.01,feature 2,share of D,0.0745507930262065
+6 -> 2 TMS fit,0.01,feature 3,share of D,0.07489349439880301
+6 -> 2 TMS fit,0.01,feature 4,share of D,0.07209888542219701
+6 -> 2 TMS fit,0.01,feature 5,share of D,0.08395132402389108
+6 -> 2 TMS fit,0.01,feature 6,share of D,0.6237931733031136
+6 -> 2 TMS fit,0.01,feature 1,effective self-gain c G_jj,1.2708367282430433
+6 -> 2 TMS fit,0.01,feature 2,effective self-gain c G_jj,1.2951407136718385
+6 -> 2 TMS fit,0.01,feature 3,effective self-gain c G_jj,1.2861764995130083
+6 -> 2 TMS fit,0.01,feature 4,effective self-gain c G_jj,1.26371740741664
+6 -> 2 TMS fit,0.01,feature 5,effective self-gain c G_jj,1.1890728305722975
+6 -> 2 TMS fit,0.01,feature 6,effective self-gain c G_jj,0.09109814938898717
+regular hexagon,0.01,,"D, refitted",0.23733570320393257
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = -0.01,"D change, head fixed",0.00017561312014194308
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = -0.01,"D change, head refitted",0.0001619133826823438
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = -0.002,"D change, head fixed",1.8647792750042802e-05
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = -0.002,"D change, head refitted",1.8097053386234574e-05
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = -0.0001,"D change, head fixed",7.367179166717364e-07
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = -0.0001,"D change, head refitted",7.365988953789149e-07
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.0001,"D change, head fixed",-7.152520568598497e-07
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.0001,"D change, head refitted",-7.15329018546873e-07
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.001,"D change, head fixed",-6.224627261852689e-06
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.001,"D change, head refitted",-6.361994615539102e-06
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.002,"D change, head fixed",-1.0384947746383544e-05
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.002,"D change, head refitted",-1.0931245599699047e-05
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.003,"D change, head fixed",-1.2476864608118587e-05
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.003,"D change, head refitted",-1.3708111973792514e-05
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.004,"D change, head fixed",-1.2502854819823606e-05
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.004,"D change, head refitted",-1.4692908867630639e-05
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.005,"D change, head fixed",-1.0458307140553957e-05
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.005,"D change, head refitted",-1.3881818626021447e-05
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.01,"D change, head fixed",3.0814944694007584e-05
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.01,"D change, head refitted",1.709151806197906e-05
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.1,"D change, head fixed",0.009260142548807165
+"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.1,"D change, head refitted",0.007680700272169966
+regular pentagon,0.01,,"D, refitted",0.10686852092323094
+regular pentagon,0.01,"step 0.01, eigenvalue 1",profile Hessian eigenvalue,0.6114536328656844
+regular pentagon,0.01,"step 0.01, eigenvalue 2",profile Hessian eigenvalue,0.6114551455073252
+regular pentagon,0.01,"step 0.01, eigenvalue 3",profile Hessian eigenvalue,0.8767957632632108
+regular pentagon,0.01,"step 0.01, eigenvalue 4",profile Hessian eigenvalue,0.8767980181170594
+regular pentagon,0.01,"step 0.01, eigenvalue 5",profile Hessian eigenvalue,1.1289673038556753
+regular pentagon,0.01,"step 0.01, eigenvalue 6",profile Hessian eigenvalue,1.1289680688465624
+regular pentagon,0.01,"step 0.01, eigenvalue 7",profile Hessian eigenvalue,2.6772746692817653
+regular pentagon,0.01,"step 0.01, eigenvalue 8",profile Hessian eigenvalue,2.677276809795964
+regular pentagon,0.01,,"D, refitted",0.10686852092323094
+regular pentagon,0.01,"step 0.003, eigenvalue 1",profile Hessian eigenvalue,0.6114857910953838
+regular pentagon,0.01,"step 0.003, eigenvalue 2",profile Hessian eigenvalue,0.611493317853942
+regular pentagon,0.01,"step 0.003, eigenvalue 3",profile Hessian eigenvalue,0.876800161470386
+regular pentagon,0.01,"step 0.003, eigenvalue 4",profile Hessian eigenvalue,0.8768352668124537
+regular pentagon,0.01,"step 0.003, eigenvalue 5",profile Hessian eigenvalue,1.129135160263729
+regular pentagon,0.01,"step 0.003, eigenvalue 6",profile Hessian eigenvalue,1.129158170378326
+regular pentagon,0.01,"step 0.003, eigenvalue 7",profile Hessian eigenvalue,2.6786101530575004
+regular pentagon,0.01,"step 0.003, eigenvalue 8",profile Hessian eigenvalue,2.6786262450369
+regular pentagon,0.001,,"D, refitted",0.10684337875029142
+regular pentagon,0.001,"step 0.01, eigenvalue 1",profile Hessian eigenvalue,0.6114673407068623
+regular pentagon,0.001,"step 0.01, eigenvalue 2",profile Hessian eigenvalue,0.6114681407373644
+regular pentagon,0.001,"step 0.01, eigenvalue 3",profile Hessian eigenvalue,0.8768372338187292
+regular pentagon,0.001,"step 0.01, eigenvalue 4",profile Hessian eigenvalue,0.8768381152797311
+regular pentagon,0.001,"step 0.01, eigenvalue 5",profile Hessian eigenvalue,1.1290546082978827
+regular pentagon,0.001,"step 0.01, eigenvalue 6",profile Hessian eigenvalue,1.1290553886751684
+regular pentagon,0.001,"step 0.01, eigenvalue 7",profile Hessian eigenvalue,2.6776609934509663
+regular pentagon,0.001,"step 0.01, eigenvalue 8",profile Hessian eigenvalue,2.677662017439165
+regular pentagon,0.001,,"D, refitted",0.10684337875029142
+regular pentagon,0.001,"step 0.003, eigenvalue 1",profile Hessian eigenvalue,0.6114359225927353
+regular pentagon,0.001,"step 0.003, eigenvalue 2",profile Hessian eigenvalue,0.6114421810124198
+regular pentagon,0.001,"step 0.003, eigenvalue 3",profile Hessian eigenvalue,0.8767418517501993
+regular pentagon,0.001,"step 0.003, eigenvalue 4",profile Hessian eigenvalue,0.8767526596165475
+regular pentagon,0.001,"step 0.003, eigenvalue 5",profile Hessian eigenvalue,1.129165631853676
+regular pentagon,0.001,"step 0.003, eigenvalue 6",profile Hessian eigenvalue,1.1291674868289086
+regular pentagon,0.001,"step 0.003, eigenvalue 7",profile Hessian eigenvalue,2.678918410817944
+regular pentagon,0.001,"step 0.003, eigenvalue 8",profile Hessian eigenvalue,2.67892208168972
