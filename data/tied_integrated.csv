@@ -13,28 +13,28 @@ encoder,sigma,detail,quantity,value
 6 -> 2 TMS fit,0.01,feature 5,effective self-gain c G_jj,1.1890728305722975
 6 -> 2 TMS fit,0.01,feature 6,effective self-gain c G_jj,0.09109814938898717
 regular hexagon,0.01,,"D, refitted",0.23733570320393257
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = -0.01,"D change, head fixed",0.00017561312014194308
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = -0.01,"D change, head refitted",0.0001619133826823438
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = -0.002,"D change, head fixed",1.8647792750042802e-05
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = -0.002,"D change, head refitted",1.8097053386234574e-05
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = -0.0001,"D change, head fixed",7.367179166717364e-07
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = -0.0001,"D change, head refitted",7.365988953789149e-07
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.0001,"D change, head fixed",-7.152520568598497e-07
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.0001,"D change, head refitted",-7.15329018546873e-07
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.001,"D change, head fixed",-6.224627261852689e-06
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.001,"D change, head refitted",-6.361994615539102e-06
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.002,"D change, head fixed",-1.0384947746383544e-05
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.002,"D change, head refitted",-1.0931245599699047e-05
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.003,"D change, head fixed",-1.2476864608118587e-05
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.003,"D change, head refitted",-1.3708111973792514e-05
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.004,"D change, head fixed",-1.2502854819823606e-05
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.004,"D change, head refitted",-1.4692908867630639e-05
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.005,"D change, head fixed",-1.0458307140553957e-05
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.005,"D change, head refitted",-1.3881818626021447e-05
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.01,"D change, head fixed",3.0814944694007584e-05
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.01,"D change, head refitted",1.709151806197906e-05
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.1,"D change, head fixed",0.009260142548807165
-"6 -> 2 TMS fit, moved along the tied-search direction",0.01,t = 0.1,"D change, head refitted",0.007680700272169966
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = -0.01,"D change, head fixed",0.00017561312014194308
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = -0.01,"D change, head refitted",0.0001619133826823438
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = -0.002,"D change, head fixed",1.8647792750042802e-05
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = -0.002,"D change, head refitted",1.8097053386234574e-05
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = -0.0001,"D change, head fixed",7.367179166717364e-07
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = -0.0001,"D change, head refitted",7.365988953789149e-07
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = 0.0001,"D change, head fixed",-7.152520568598497e-07
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = 0.0001,"D change, head refitted",-7.15329018546873e-07
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = 0.001,"D change, head fixed",-6.224627261852689e-06
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = 0.001,"D change, head refitted",-6.361994615539102e-06
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = 0.002,"D change, head fixed",-1.0384947746383544e-05
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = 0.002,"D change, head refitted",-1.0931245599699047e-05
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = 0.003,"D change, head fixed",-1.2476864608118587e-05
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = 0.003,"D change, head refitted",-1.3708111973792514e-05
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = 0.004,"D change, head fixed",-1.2502854819823606e-05
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = 0.004,"D change, head refitted",-1.4692908867630639e-05
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = 0.005,"D change, head fixed",-1.0458307140553957e-05
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = 0.005,"D change, head refitted",-1.3881818626021447e-05
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = 0.01,"D change, head fixed",3.0814944694007584e-05
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = 0.01,"D change, head refitted",1.709151806197906e-05
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = 0.1,"D change, head fixed",0.009260142548807165
+"6 -> 2 TMS fit, moved along a local descent direction of tied ReLU loss",0.01,t = 0.1,"D change, head refitted",0.007680700272169966
 regular pentagon,0.01,,"D, refitted",0.10686852092323094
 regular pentagon,0.01,"step 0.01, eigenvalue 1",profile Hessian eigenvalue,0.6114536328656844
 regular pentagon,0.01,"step 0.01, eigenvalue 2",profile Hessian eigenvalue,0.6114551455073252
