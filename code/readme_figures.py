@@ -256,15 +256,17 @@ def crossover():
     txt(.035,.886,'Five features in two dimensions   ·   5% activity per feature   ·   Noise SD 0.01   ·   Lower normalized error D is better',13,muted)
     cx=np.linspace(.301,.901,5)
     model=['tms','original','refined','full_bp','untied_120k']
-    labels=['TMS baseline','Original Powell','Powell + BP','Full-posterior BP','Trained with']
-    sub=['Pentagon','Perturbed starts','Expanded search + BP','From TMS, κ-adjusted','untied ReLU']
+    labels=['E1 · TMS','E2 · Powell','E3 · Powell + BP','E4 · BP from TMS','E5 · BP from TMS']
+    sub=['Trained with\ntied ReLU decoder','Searched with default\nBayesian decoder',
+         'Trained with default\nBayesian decoder','Trained with full\nBayesian decoder',
+         'Trained with\nuntied ReLU decoder']
     txt(.035,.811,'Encoder design',14,b=True)
     txt(.035,.718,'Each line is one\nfeature vector.\nAll five panels use\nthe same scale.',12,muted,linespacing=1.40)
     txt(.035,.546,'Norm ratio',12,b=True)
     for n,(x,w) in enumerate(zip(cx,W)):
         col=palette[n]
-        txt(x,.812,labels[n],12.1,col,True,'center')
-        txt(x,.777,sub[n],12 if n==4 else 10.8,col if n==4 else muted,n==4,'center')
+        txt(x,.823,labels[n],12.1,col,True,'center')
+        txt(x,.777,sub[n],10.8,muted,False,'center',linespacing=1.1)
         ax=fig.add_axes([fx(x-.065),.57,.13*(1-pad),.192])
         ax.set_aspect('equal'); ax.set_xlim(-8.9,8.9);ax.set_ylim(-8.9,8.9);ax.axis('off')
         ax.axhline(0,lw=.8,c='#DCE5EA');ax.axvline(0,lw=.8,c='#DCE5EA')
@@ -275,14 +277,14 @@ def crossover():
         norm_ratio=ratio(w)
         txt(x,.546,f'{norm_ratio:.2f}×',12,col,True,'center')
     rect(.034,.51,.932,.002,'#BDC9CE')
-    decoders=[('tied','Tied ReLU'),('untied','Untied ReLU'),('mlp','MLP, 128 units'),
-              ('pairs','Posterior mean (K ≤ 2)'),('full','Full posterior mean')]
+    decoders=[('tied','Tied ReLU decoder'),('untied','Untied ReLU decoder'),('mlp','MLP decoder (128 units)'),
+              ('pairs','Bayesian decoder (K ≤ 2)'),('full','Full Bayesian decoder')]
     grid=np.array([[d[m,key] for m in model] for key,_ in decoders])
     col_best=grid==grid.min(axis=0,keepdims=True)
     row_best=grid==grid.min(axis=1,keepdims=True)
     def outline(x,y,w,h):
         fig.add_artist(Rectangle((fx(x),y),w*(1-pad),h,fc='none',ec=blue,lw=1.6,transform=fig.transFigure))
-    txt(.035,.475,'Decoder on each frozen encoder',13,b=True)
+    txt(.035,.475,'Evaluation decoder',13,b=True)
     outline(.388,.462,.024,.026)
     txt(.421,.475,'Q1 ↓  Lowest in each column',11.9,blue,True)
     rect(.697,.462,.024,.026,mint)
@@ -298,14 +300,7 @@ def crossover():
             color='#04523F' if across else blue if down else ink
             txt(x,y,f'{v:.5f}',13.1,color,across or down,'center')
     rect(.034,.152,.932,.002,'#BDC9CE')
-    txt(.035,.119,'Each neural row trains a new decoder for 6,000 steps per frozen encoder. ReLU biases start at zero. Posterior means need no training.',11.3,muted)
-    rect(.034,.012,.932,.079,'#F7F0F6')
-    txt(.045,.052,'Last column',12,palette[-1],True)
-    txt(.183,.052,'Untied ReLU',11.7,ink,True)
-    txt(.316,.052,'New decoder, 6,000 steps',11.5,ink)
-    txt(.593,.052,f"{d[model[-1],'untied']:.5f}",12.5,palette[-1],True,'right')
-    txt(.623,.052,'Kept after 120,000 joint steps',11.5,ink)
-    txt(.955,.052,f"{d[model[-1],'untied_as_trained']:.5f}",12.5,palette[-1],True,'right')
+    txt(.035,.086,'For each fixed encoder, we train each neural decoder from scratch for 6,000 steps. Bayesian decoders require no training.',11.3,muted)
     return fig
 
 
